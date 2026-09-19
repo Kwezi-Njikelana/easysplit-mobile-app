@@ -1,16 +1,18 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { PenLine, ChevronRight } from 'lucide-react-native';
 import { THEME } from '../../../utils/theme';
+import { RootStackParamList } from '../../../navigation/types';
 
 export function ManualEntryButton() {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
     <TouchableOpacity
       activeOpacity={0.8}
-      onPress={() => navigation.navigate('EditReceipt' as never)}
+      onPress={() => navigation.navigate('EditReceipt')}
       className="rounded-2xl px-5 py-4 flex-row items-center justify-between mb-8"
       style={{ backgroundColor: THEME.background.mutedCard, borderWidth: 1, borderColor: THEME.border.subtle }}
     >

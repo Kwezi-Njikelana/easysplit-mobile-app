@@ -1,17 +1,19 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScanLine, ChevronRight } from 'lucide-react-native';
 import { THEME } from '../../../utils/theme';
+import { RootStackParamList } from '../../../navigation/types';
 
 export function ScanCTA() {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
     <TouchableOpacity
       activeOpacity={0.9}
-      onPress={() => navigation.navigate('ScanReceipt' as never)}
+      onPress={() => navigation.navigate('ScanReceipt')}
       className="rounded-3xl overflow-hidden mb-3"
     >
       <LinearGradient
