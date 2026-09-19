@@ -5,8 +5,8 @@ import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 export type RootStackParamList = {
   Auth: NavigatorScreenParams<AuthStackParamList>;
   Main: NavigatorScreenParams<MainTabParamList>;
-  ScanReceipt: { groupId: string };
-  EditReceipt: { receiptId: string };
+  ScanReceipt: { groupId?: string } | undefined;
+  EditReceipt: { groupId?: string; imageUri?: string } | undefined;
   AssignItems: { receiptId: string };
   EditProfile: undefined;
   NotificationSettings: undefined;

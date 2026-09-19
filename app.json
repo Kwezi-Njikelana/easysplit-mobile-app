@@ -25,6 +25,22 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "EasySplit uses your camera to scan receipts so you can quickly split the bill."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "EasySplit needs access to your photos so you can attach a receipt image."
+        }
+      ],
+      "expo-image",
+      "expo-status-bar"
+    ]
   }
 }

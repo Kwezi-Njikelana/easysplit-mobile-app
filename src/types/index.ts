@@ -33,7 +33,7 @@ export interface Receipt {
     tax: number;
     tip: number;
     total: number;
-    items: [ReceiptItem];
+    items: ReceiptItem[];
     imageUrl?: string;
 }
 
