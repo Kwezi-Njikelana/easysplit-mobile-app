@@ -21,6 +21,7 @@ import EditReceiptScreen from '../screens/receipt/EditReceiptScreen';
 import AssignItemsScreen from '../screens/receipt/AssignItemsScreen';
 import { RootStackParamList, AuthStackParamList, MainTabParamList } from './types';
 import ScanReceiptScreen from '../screens/receipt/ScanReceiptScreen';
+import ReceiptProcessingScreen from '../screens/receipt/ReceiptProcessingScreen';
 import { THEME } from '../utils/theme';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
@@ -124,8 +125,16 @@ export default function RootNavigator() {
                 headerTintColor: '#fff',
               }}
             />
-            <RootStack.Screen 
-              name="EditReceipt" 
+            <RootStack.Screen
+              name="ReceiptProcessing"
+              component={ReceiptProcessingScreen}
+              options={{
+                headerShown: false,
+                gestureEnabled: false,
+              }}
+            />
+            <RootStack.Screen
+              name="EditReceipt"
               component={EditReceiptScreen}
               options={{
                 headerShown: true,

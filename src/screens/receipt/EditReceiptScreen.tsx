@@ -26,6 +26,7 @@ import { useReceiptStore } from "../../store/receiptStore";
 import { Receipt, ReceiptItem } from "../../types";
 import { generateId } from "../../utils/id";
 import { manualReceiptSchema, ManualReceiptInput, ManualReceiptOutput } from "./receiptSchema";
+import { draftToFormDefaults } from "./ocrSchema";
 import { ReceiptField } from "./components/ReceiptField";
 import { ReceiptItemRow } from "./components/ReceiptItemRow";
 import { ReceiptSummary } from "./components/ReceiptSummary";
@@ -47,7 +48,7 @@ function parseWholeNumber(value: unknown): number {
 export default function EditReceiptScreen() {
   const navigation = useNavigation<Nav>();
   const route = useRoute<EditReceiptRoute>();
-  const { groupId, imageUri } = route.params ?? {};
+  const { groupId, imageUri, draft } = route.params ?? {};
 
   const { user } = useAuthStore();
   const { addReceipt, setCurrentReceipt } = useReceiptStore();
@@ -59,14 +60,26 @@ export default function EditReceiptScreen() {
     formState: { errors, isSubmitting },
   } = useForm<ManualReceiptInput, any, ManualReceiptOutput>({
     resolver: zodResolver(manualReceiptSchema),
-    defaultValues: {
-      merchantName: "",
-      date: format(new Date(), "yyyy-MM-dd"),
-      tax: "0",
-      tip: "0",
-      items: [{ name: "", quantity: "1", price: "" }],
-    },
+    defaultValues: draft
+      ? draftToFormDefaults(draft)
+      : {
+          merchantName: "",
+          date: format(new Date(), "yyyy-MM-dd"),
+          tax: "0",
+          tip: "0",
+          items: [{ name: "", quantity: "1", price: "" }],
+        },
   });
+
+  const merchantFromReceipt = Boolean(draft?.merchantName);
+  const dateFromReceipt = Boolean(draft?.date);
+  const taxFromReceipt = draft?.tax != null;
+  const tipFromReceipt = draft?.tip != null;
+  const itemFromReceiptFlags = (draft?.items ?? []).map((item) => ({
+    name: item.name != null,
+    quantity: item.quantity != null,
+    price: item.price != null,
+  }));
 
   const { fields, append, remove } = useFieldArray({ control, name: "items" });
 
@@ -182,19 +195,61 @@ export default function EditReceiptScreen() {
                 </View>
               )}
 
+              {draft?.confidence === "low" ? (
+                <View
+                  style={{
+                    backgroundColor: "rgba(255,64,133,0.12)",
+                    borderRadius: 14,
+                    borderWidth: 1,
+                    borderColor: "rgba(255,64,133,0.3)",
+                    padding: 12,
+                    marginBottom: 16,
+                  }}
+                >
+                  <Text style={{ color: THEME.accent.danger, fontSize: 13, fontWeight: "600" }}>
+                    This photo was hard to read — please double-check the details below.
+                  </Text>
+                </View>
+              ) : null}
+
+              {imageUri && !draft ? (
+                <View
+                  style={{
+                    backgroundColor: THEME.background.mutedCard,
+                    borderRadius: 14,
+                    borderWidth: 1,
+                    borderColor: THEME.border.subtle,
+                    padding: 12,
+                    marginBottom: 16,
+                  }}
+                >
+                  <Text style={{ color: THEME.text.secondary, fontSize: 13 }}>
+                    We couldn't read this automatically — please fill in the details below.
+                  </Text>
+                </View>
+              ) : null}
+
               <Text
                 className="text-xs font-semibold uppercase tracking-widest mb-2"
                 style={{ color: THEME.text.muted }}
               >
                 Details
               </Text>
-              <ReceiptField control={control} name="merchantName" label="Merchant" placeholder="e.g. Woolworths" maxLength={100} />
+              <ReceiptField
+                control={control}
+                name="merchantName"
+                label="Merchant"
+                placeholder="e.g. Woolworths"
+                maxLength={100}
+                fromReceipt={merchantFromReceipt}
+              />
               <ReceiptField
                 control={control}
                 name="date"
                 label="Date"
                 placeholder="YYYY-MM-DD"
                 maxLength={10}
+                fromReceipt={dateFromReceipt}
               />
 
               <View className="flex-row items-center justify-between mt-5 mb-2">
@@ -224,6 +279,7 @@ export default function EditReceiptScreen() {
                   index={index}
                   onRemove={() => remove(index)}
                   removeDisabled={fields.length <= 1}
+                  fromReceipt={itemFromReceiptFlags[index]}
                 />
               ))}
 
@@ -242,6 +298,7 @@ export default function EditReceiptScreen() {
                     placeholder="0.00"
                     numericMode="decimal"
                     maxLength={9}
+                    fromReceipt={taxFromReceipt}
                   />
                 </View>
                 <View style={{ flex: 1 }}>
@@ -252,6 +309,7 @@ export default function EditReceiptScreen() {
                     placeholder="0.00"
                     numericMode="decimal"
                     maxLength={9}
+                    fromReceipt={tipFromReceipt}
                   />
                 </View>
               </View>

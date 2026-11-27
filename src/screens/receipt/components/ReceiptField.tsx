@@ -12,6 +12,7 @@ interface ReceiptFieldProps<TFieldValues extends FieldValues> {
   keyboardType?: TextInputProps["keyboardType"];
   maxLength?: number;
   numericMode?: "decimal" | "integer";
+  fromReceipt?: boolean;
 }
 
 export function ReceiptField<TFieldValues extends FieldValues>({
@@ -22,16 +23,29 @@ export function ReceiptField<TFieldValues extends FieldValues>({
   keyboardType = "default",
   maxLength,
   numericMode,
+  fromReceipt,
 }: ReceiptFieldProps<TFieldValues>) {
   return (
     <Controller
       control={control}
       name={name}
-      render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
+      render={({ field: { value, onChange, onBlur }, fieldState: { error, isDirty } }) => (
         <View style={{ marginBottom: 14 }}>
-          <Text style={{ color: THEME.text.secondary, fontSize: 13, marginBottom: 7 }}>
-            {label}
-          </Text>
+          <View className="flex-row items-center gap-2" style={{ marginBottom: 7 }}>
+            <Text style={{ color: THEME.text.secondary, fontSize: 13 }}>{label}</Text>
+            {fromReceipt && !isDirty ? (
+              <View
+                style={{
+                  backgroundColor: "rgba(34,226,210,0.14)",
+                  borderRadius: 8,
+                  paddingHorizontal: 7,
+                  paddingVertical: 2,
+                }}
+              >
+                <Text style={{ color: THEME.accent.cyan, fontSize: 10, fontWeight: "700" }}>FROM RECEIPT</Text>
+              </View>
+            ) : null}
+          </View>
           <TextInput
             value={value ?? ""}
             onChangeText={(text) => {

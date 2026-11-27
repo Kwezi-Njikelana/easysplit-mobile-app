@@ -23,18 +23,24 @@ export default function ScanReceiptScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [isCapturing, setIsCapturing] = useState(false);
 
-  const goToEdit = (imageUri?: string) => {
-    navigation.navigate("EditReceipt", { groupId, imageUri });
+  const goToManualEntry = () => {
+    navigation.navigate("EditReceipt", { groupId });
+  };
+
+  const goToProcessing = (imageUri: string, imageBase64: string, mimeType: string) => {
+    navigation.navigate("ReceiptProcessing", { groupId, imageUri, imageBase64, mimeType });
   };
 
   const handleCapture = async () => {
     if (!cameraRef.current || isCapturing) return;
     setIsCapturing(true);
     try {
-      const photo = await cameraRef.current.takePictureAsync({ quality: 0.7 });
+      const photo = await cameraRef.current.takePictureAsync({ quality: 0.7, base64: true });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-      if (photo?.uri) {
-        goToEdit(photo.uri);
+      if (photo?.uri && photo.base64) {
+        goToProcessing(photo.uri, photo.base64, photo.format === "png" ? "image/png" : "image/jpeg");
+      } else if (photo?.uri) {
+        goToManualEntry();
       }
     } catch (error) {
       console.warn("Receipt capture failed:", error);
@@ -53,9 +59,11 @@ export default function ScanReceiptScreen() {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
       quality: 0.7,
+      base64: true,
     });
-    if (!result.canceled && result.assets[0]?.uri) {
-      goToEdit(result.assets[0].uri);
+    const asset = result.canceled ? undefined : result.assets[0];
+    if (asset?.uri && asset.base64) {
+      goToProcessing(asset.uri, asset.base64, asset.mimeType ?? "image/jpeg");
     }
   };
 
@@ -108,7 +116,7 @@ export default function ScanReceiptScreen() {
           <TouchableOpacity activeOpacity={0.7} onPress={handlePickFromLibrary} style={{ marginTop: 14 }}>
             <Text style={{ color: THEME.text.secondary, fontSize: 14 }}>Choose from library instead</Text>
           </TouchableOpacity>
-          <TouchableOpacity activeOpacity={0.7} onPress={() => goToEdit(undefined)} style={{ marginTop: 14 }}>
+          <TouchableOpacity activeOpacity={0.7} onPress={goToManualEntry} style={{ marginTop: 14 }}>
             <Text style={{ color: THEME.accent.cyan, fontSize: 14, fontWeight: "600" }}>Enter details manually</Text>
           </TouchableOpacity>
         </View>

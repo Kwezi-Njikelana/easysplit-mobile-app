@@ -11,9 +11,10 @@ interface ReceiptItemRowProps {
   index: number;
   onRemove: () => void;
   removeDisabled: boolean;
+  fromReceipt?: { name?: boolean; quantity?: boolean; price?: boolean };
 }
 
-export function ReceiptItemRow({ control, index, onRemove, removeDisabled }: ReceiptItemRowProps) {
+export function ReceiptItemRow({ control, index, onRemove, removeDisabled, fromReceipt }: ReceiptItemRowProps) {
   return (
     <View
       style={{
@@ -31,6 +32,7 @@ export function ReceiptItemRow({ control, index, onRemove, removeDisabled }: Rec
         label={`Item ${index + 1}`}
         placeholder="e.g. Margherita Pizza"
         maxLength={80}
+        fromReceipt={fromReceipt?.name}
       />
       <View className="flex-row gap-3">
         <View style={{ flex: 1 }}>
@@ -41,6 +43,7 @@ export function ReceiptItemRow({ control, index, onRemove, removeDisabled }: Rec
             placeholder="1"
             numericMode="integer"
             maxLength={3}
+            fromReceipt={fromReceipt?.quantity}
           />
         </View>
         <View style={{ flex: 2 }}>
@@ -51,6 +54,7 @@ export function ReceiptItemRow({ control, index, onRemove, removeDisabled }: Rec
             placeholder="0.00"
             numericMode="decimal"
             maxLength={9}
+            fromReceipt={fromReceipt?.price}
           />
         </View>
       </View>

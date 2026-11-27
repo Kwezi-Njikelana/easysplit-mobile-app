@@ -1,12 +1,14 @@
 import { NavigatorScreenParams } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import { OcrReceiptDraft } from '../screens/receipt/ocrSchema';
 
 export type RootStackParamList = {
   Auth: NavigatorScreenParams<AuthStackParamList>;
   Main: NavigatorScreenParams<MainTabParamList>;
   ScanReceipt: { groupId?: string } | undefined;
-  EditReceipt: { groupId?: string; imageUri?: string } | undefined;
+  ReceiptProcessing: { groupId?: string; imageUri: string; imageBase64: string; mimeType: string };
+  EditReceipt: { groupId?: string; imageUri?: string; draft?: OcrReceiptDraft } | undefined;
   AssignItems: { receiptId: string };
   EditProfile: undefined;
   NotificationSettings: undefined;
